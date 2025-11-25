@@ -1,0 +1,659 @@
+/* Basic Reset & Font */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #000000; /* Black background behind visualizer */
+    color: #ffffff;
+    overflow: hidden; /* Prevents full-page scroll */
+}
+
+:root {
+    --main-menu-background-color: 24, 24, 24; /* Spotify Green */
+    --main-color: #3f71dd5b; /* Dark Background */
+    --hover-color: #3f89ddab; /* Accent Red */
+}
+
+/* --- ▼▼▼ NEW VISUALIZER STYLE ▼▼▼ --- */
+#visualizer-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1; /* Puts it behind all content */
+}
+/* --- ▲▲▲ END NEW STYLE ▲▲▲ --- */
+
+
+/* Main App Layout */
+#app-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+header {
+    padding: 1rem;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    
+    /* --- ▼▼▼ NEW BLUR STYLE ▼▼▼ --- */
+    background-color: rgba(26, 26, 26, 0.7);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(12px);
+}
+
+#main-content {
+    display: flex;
+    flex: 1; /* Takes up all available space */
+    overflow: hidden; 
+    padding-bottom: 90px; /* Space for the player bar */
+    justify-content: space-between; /* Distributes space between items */
+}
+
+/* Mobile responsive styles */
+@media (max-width: 768px) {
+    #main-content {
+        flex-direction: column;
+        padding-bottom: 120px;
+    }
+    
+    header {
+        padding: 0.75rem;
+    }
+    
+    header h1 {
+        font-size: 1.25rem;
+    }
+}
+
+#queue-panel:hover, #add-song-panel:hover  {
+    width: 40%;
+    background-color: rgb(var(--main-menu-background-color), 0.7) !important;
+      -webkit-backdrop-filter: blur(10px);
+   backdrop-filter: blur(10px);
+}
+@property --mask-top {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: rgba(0,0,0,1);
+}
+@property --mask-bottom {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: rgba(0,0,0,0);
+}
+
+/* default: top fully visible -> bottom transparent */
+#add-song-panel, #queue-panel {
+     scrollbar-width: none;
+     -webkit-scrollbar: none;
+    --mask-top: rgba(0,0,0,1);
+    --mask-bottom: rgba(0,0,0,0);
+
+    transition: width 0.25s ease-in-out,
+                            background-color 0.2s ease-in-out,
+                            opacity 0.3s ease-in-out,
+                            backdrop-filter 0.2s ease-in-out,
+                            --mask-top 300ms ease-in-out,
+                            --mask-bottom 300ms ease-in-out;
+
+    -webkit-mask-image: linear-gradient(to bottom, var(--mask-top) 0%, var(--mask-top) 23%, var(--mask-bottom) 28%);
+    mask-image: linear-gradient(to bottom, var(--mask-top) 0%, var(--mask-top) 23%, var(--mask-bottom) 28%);
+
+    width: 25%;
+    padding: 1.5rem;
+    overflow-y: auto;
+    background-color: rgba(252, 82, 82, 0);
+    -webkit-backdrop-filter: blur(0px);
+    opacity: 0.3;
+    backdrop-filter: blur(0px);
+}
+
+/* on hover: make entire panel fully visible (both stops opaque) */
+#add-song-panel:hover,
+#queue-panel:hover {
+    opacity: 1;
+    --mask-top: rgba(var(--main-menu-background-color), 1);
+    --mask-bottom: rgba(var(--main-menu-background-color), 1);
+}
+
+@media (max-width: 768px) {
+    #add-song-panel, #queue-panel {
+        position: fixed;
+        width: 100%;
+        min-height: 55vh;
+        max-height: 65vh;
+        left: 0;
+        right: 0;
+        bottom: 80px;
+        padding: 1.5rem 1.25rem 2rem;
+        z-index: 160;
+        border-radius: 18px 18px 0 0;
+        background-color: rgba(12, 12, 12, 0.92);
+        box-shadow: 0 -20px 40px rgba(0, 0, 0, 0.45);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(100%);
+        transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+    }
+
+    #add-song-panel.active, #queue-panel.active {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    #add-song-panel:hover, #queue-panel:hover {
+        width: 100%;
+        transform: translateY(0);
+    }
+}
+
+h2 {
+    margin-bottom: 1rem;
+    border-bottom: 1px solid #333;
+    padding-bottom: 0.5rem;
+}
+
+/* Add Song Form (No changes) */
+#add-song-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+#youtube-url-input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #535353;
+    background-color: #282828;
+    color: #fff;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+
+@media (max-width: 768px) {
+    #youtube-url-input {
+        font-size: 16px; /* Prevents zoom on iOS */
+    }
+}
+
+#add-song-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0.75rem;
+    background-color: var(--main-color); 
+    color: #fff;
+    font-weight: bold;
+    font-size: 1rem;
+    border: none;
+    border-radius: 500px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    height: 48px; 
+}
+#add-song-btn:hover { background-color: var(--hover-color); }
+#add-song-btn:disabled { background-color: #535353; cursor: not-allowed; }
+.error-message { color: #f15e6c; margin-top: 10px; }
+.loader { border: 3px solid #f3f3f3; border-top: 3px solid  var(--main-color); border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+.hidden { display: none; }
+
+
+/* Queue Panel (The blurred background is set on #queue-panel above) */
+#empty-queue-message {
+    color: #b3b3b3;
+}
+
+.queue-item {
+    display: flex;
+    justify-content: space-between; 
+    align-items: center;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.5rem;
+    border-radius: 6px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden; 
+    
+    /* Darken the item slightly so it stands out from its parent panel */
+    background-color: rgba(0, 0, 0, 0.3);
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+.queue-item::before {
+    content: '';
+    position: absolute;
+    top: -10px; left: -10px; right: -10px; bottom: -10px;
+    background-image: var(--bg-thumb); 
+    background-size: cover;
+    background-position: center;
+    filter: blur(8px) brightness(0.6);
+    opacity: 0.4;
+    z-index: -1; 
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.queue-item:hover {
+    background-color: rgba(0, 0, 0, 0.5); 
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+}
+.queue-item:hover::before {
+    opacity: 0.6;
+    transform: scale(1.05);
+}
+.queue-item.playing {
+    background-color: rgba(60, 60, 60, 0.5);
+    border-left: 3px solid rgb(var(--accent-color));
+    padding-left: calc(1rem - 3px);
+}
+.queue-item-thumb-right {
+    width: 50px;
+    height: 50px;
+    border-radius: 4px;
+    object-fit: cover;
+    margin-left: 1rem;
+    flex-shrink: 0; 
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.queue-item:hover .queue-item-thumb-right {
+    transform: scale(1.15);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+.queue-item-details {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; 
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); 
+}
+.queue-item-title {
+    color: #fff;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.queue-item-duration {
+    color: #b3b3b3;
+    font-size: 0.85rem;
+}
+
+
+/* Player Bar */
+#player-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 90px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    align-items: center;
+    padding: 0 1.5rem;
+
+    /* --- ▼▼▼ NEW BLUR STYLE ▼▼▼ --- */
+    background-color: rgba(var(--main-menu-background-color), 0.7);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+@media (max-width: 768px) {
+    #player-bar {
+        height: 80px;
+        padding: 0 1rem;
+        grid-template-columns: 60px 1fr 60px;
+        gap: 0.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    #player-bar {
+        height: 70px;
+        padding: 0 0.75rem;
+    }
+}
+
+/* Player: Now Playing */
+#now-playing-info {
+    display: flex;
+    align-items: center;
+}
+#now-playing-thumb {
+    width: 60px;
+    height: 60px;
+    border-radius: 4px;
+    margin-right: 0.75rem;
+    object-fit: cover;
+}
+
+@media (max-width: 768px) {
+    #now-playing-thumb {
+        width: 50px;
+        height: 50px;
+        margin-right: 0.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    #now-playing-thumb {
+        width: 40px;
+        height: 40px;
+    }
+    
+    #now-playing-info {
+        min-width: 0;
+    }
+}
+
+#now-playing-title {
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (max-width: 768px) {
+    #now-playing-title {
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 480px) {
+    #now-playing-title {
+        font-size: 0.8rem;
+    }
+}
+
+/* Player: Controls */
+#content-holder {
+  position: relative;
+  width: auto;
+}
+
+#player-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+}
+
+@media (max-width: 768px) {
+    #player-controls {
+        gap: 0.75rem;
+    }
+}
+
+@media (max-width: 480px) {
+    #player-controls {
+        gap: 0.5rem;
+    }
+}
+
+.control-btn {
+    transition: color 0.3s ease;
+    background: none;
+    border: none;
+    color: #b3b3b3;
+    font-size: 1rem;
+    cursor: pointer;
+    position: relative;
+    top: -3px;
+    padding: 0.5rem;
+}
+.control-btn:hover {
+    color: #ffffff;
+}
+
+@media (max-width: 768px) {
+    .control-btn {
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .control-btn {
+        font-size: 0.8rem;
+        padding: 0.25rem;
+    }
+}
+
+.play-btn {
+    transition: transform 0.3s ease, background-color 0.3s ease;
+    background-color: #8f8f8f;
+    color: #ffffff;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 1.1rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: none;
+    cursor: pointer;
+}
+.play-btn:hover {
+    transform: scale(1.05);
+    background-color: #818181;
+}
+
+@media (max-width: 768px) {
+    .play-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .play-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 0.9rem;
+    }
+}
+
+/* Player: Progress Bar */
+#content-holder:hover #playback-progress {
+  width: 100%;
+  right: 0%;
+  filter: brightness(1.5);
+}
+
+#playback-progress {
+  transition: width 0.3s ease, right 0.3s ease, filter 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: #b3b3b3;
+  top: -20%;
+  position: relative;
+  width: 50%;
+  right: -25%;
+}
+
+@media (max-width: 768px) {
+    #playback-progress {
+        font-size: 0.75rem;
+        width: 100%;
+        right: 0;
+        top: -10%;
+    }
+    
+    #content-holder:hover #playback-progress {
+        width: 100%;
+        right: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    #playback-progress {
+        font-size: 0.65rem;
+        gap: 0.25rem;
+    }
+}
+
+#playback-slider {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    background: #535353;
+    border-radius: 2px;
+    outline: none;
+}
+
+@media (max-width: 768px) {
+    #playback-slider {
+        height: 6px;
+    }
+}
+
+#playback-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    background: #fff;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    #playback-slider::-webkit-slider-thumb {
+        width: 14px;
+        height: 14px;
+    }
+}
+
+#playback-slider::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    background: #fff;
+    border-radius: 50%;
+    cursor: pointer;
+    border: none;
+}
+
+@media (max-width: 768px) {
+    #playback-slider::-moz-range-thumb {
+        width: 14px;
+        height: 14px;
+    }
+}
+
+/* --- Visualizer Styles --- */
+#visualizer-container {
+    width: 100%;
+    height: 100%; /* You can change this height */
+    margin-top: 2rem;
+    background-color: #000;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+/* This is where the Three.js canvas will go */
+#visualizer-container canvas {
+    width: 100%;
+    height: 100%;
+}
+
+/* Mobile Menu Toggles */
+#mobile-menu-toggles {
+    position: fixed;
+    top: 64px;
+    left: 0;
+    right: 0;
+    padding: 0.75rem;
+    display: none;
+    gap: 0.5rem;
+    z-index: 150;
+    background-color: rgba(8, 8, 8, 0.75);
+    backdrop-filter: blur(8px);
+}
+
+.menu-toggle-btn {
+    flex: 1;
+    padding: 0.85rem;
+    background-color: var(--main-color);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.menu-toggle-btn:active {
+    transform: scale(0.97);
+    background-color: var(--hover-color);
+}
+
+.panel-close-btn {
+    display: none;
+    position: absolute;
+    top: 0.35rem;
+    right: 0.5rem;
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-size: 1.4rem;
+    cursor: pointer;
+    padding: 0.25rem;
+}
+
+#mobile-panel-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease;
+    z-index: 120;
+}
+
+#mobile-panel-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+body.panel-open {
+    overflow: hidden;
+}
+
+/* Show toggles on mobile only */
+@media (max-width: 768px) {
+    #mobile-menu-toggles {
+        display: flex;
+    }
+    
+    #main-content {
+        padding-top: 130px; /* Space for toggle buttons */
+    }
+}
+
+@media (min-width: 769px) {
+    #mobile-menu-toggles {
+        display: none !important;
+    }
+}
+
+@media (max-width: 768px) {
+    #add-song-panel,
+    #queue-panel {
+        padding-top: 2.75rem;
+    }
+
+    .panel-close-btn {
+        display: inline-flex;
+    }
+}

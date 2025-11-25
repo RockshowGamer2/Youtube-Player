@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YT Music Player</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+
+</head>
+<body>
+    
+    <div id="visualizer-container"></div>
+
+    <div id="app-container">
+        <header>
+            <h1>YT Music Player</h1>
+        </header>
+
+        <div id="mobile-menu-toggles" aria-label="Mobile menu toggles">
+            <button id="toggle-add-song" class="menu-toggle-btn" type="button">➕ Add Song</button>
+            <button id="toggle-queue" class="menu-toggle-btn" type="button">🎵 Queue</button>
+        </div>
+        <div id="mobile-panel-overlay"></div>
+
+        <div id="main-content">
+            <div id="add-song-panel">
+                <button class="panel-close-btn" type="button" aria-label="Close add song panel">&times;</button>
+                <h2>Add Song</h2>
+                <form id="add-song-form">
+                    <input type="text" id="youtube-url-input" placeholder="Enter YouTube URL (watch, short, or youtu.be)" required>
+                    <button type="submit" id="add-song-btn">
+                        <span id="add-btn-text">Add to Queue</span>
+                        <div id="loader" class="loader hidden"></div>
+                    </button>
+                </form>
+                <p id="error-message" class="error-message"></p>
+                
+                <h2 style="margin-top: 1.5rem;">Public Songs</h2>
+                <div id="downloads-list">
+                    <p id="empty-downloads-message" class="empty-queue-message">No downloads yet. Add some songs!</p>
+                </div>
+            </div>
+
+            <div id="queue-panel">
+                <button class="panel-close-btn" type="button" aria-label="Close queue panel">&times;</button>
+                <h2>Queue</h2>
+                <div id="playlist-queue">
+                    <p id="empty-queue-message">Your queue is empty. Add a song to get started!</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="player-bar">
+            <div id="now-playing-info">
+                <img id="now-playing-thumb" src="https://via.placeholder.com/60?text=?" alt="Now Playing">
+                <div id="now-playing-details">
+                    <span id="now-playing-title">No song loaded</span>
+                </div>
+            </div>
+
+            <div id="content-holder">
+                <div id="player-controls">
+                    <button id="prev-btn" class="control-btn"><i class="fas fa-backward-step"></i></button>
+                    <button id="play-pause-btn" class="control-btn play-btn"><i id="play-pause-icon" class="fas fa-play"></i></button>
+                    <button id="next-btn" class="control-btn"><i class="fas fa-forward-step"></i></button>
+                </div>
+                <div id="playback-progress">
+                    <span id="time-current">0:00</span>
+                    <input type="range" id="playback-slider" value="0" min="0" max="100" step="0.1">
+                    <span id="time-duration">0:00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
